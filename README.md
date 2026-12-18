@@ -1,72 +1,58 @@
-# 偽天気予報 | Fake Weather
+# Fake Weather
 
-ランダムな偽の天気予報を表示するジョークPWAアプリです。
+[Open the app](https://kwrkb.github.io/fake-weather/) · [Japanese README](README_ja.md)
 
-🔗 **Demo**: [https://kwrkb.github.io/fake-weather/](https://kwrkb.github.io/fake-weather/)
+Fake Weather is a joke weather app that takes 800 milliseconds to analyze a handful of random numbers. The update time is real. The forecast is entirely fictional.
 
-![PWA Ready](https://img.shields.io/badge/PWA-Ready-5A0FC8?logo=pwa)
+## Features
 
-## 特徴
+- Tap **Refresh** for a new forecast with animated weather effects and commentary in Japanese or English.
+- Explore the 24-hour temperature graph and seven-day forecast. The app calculates the feels-like temperature from simulated wind, humidity and air temperature.
+- Watch fictional rain clouds drift across OpenStreetMap. Use the radar controls to pause or resume the animation.
+- Get a notification in the app when the current temperature beats the previous record on your device.
+- Share the current forecast as a PNG labeled as fictional. Browsers that cannot share files download the image instead.
+- Pick a forecast model and accuracy setting for fun. All combinations use the same random generator. The update interval actually works. Choose 5, 15 or 30 minutes.
 
-- 🎲 タップするたびにランダムな天気を表示
-- 📍 位置情報を取得して現在地を表示（許可時のみ）
-- 📱 PWA対応 - ホーム画面に追加してアプリとして使用可能
-- 🌐 オフライン対応
-- 🎨 天気に応じた美しいグラデーション背景
-- ✨ フルスクリーン没入型エフェクト（雨・雪・雷・霧など）
-- 🖼️ Lucideアイコンによるモダンなデザイン
+## Weather types
 
-## 天気パターン
+| Weather | Current temperature | Effect |
+| --- | --- | --- |
+| Clear | 25 to 38°C | Rotating sunbeams |
+| Sunny | 20 to 30°C | Sunbeams and clouds |
+| Cloudy | 10 to 25°C | Drifting clouds |
+| Rain | 10 to 22°C | Falling raindrops |
+| Snow | -10 to 5°C | Drifting snowflakes |
+| Thunderstorms | 15 to 28°C | Rain and lightning flashes |
+| Fog | 5 to 18°C | Moving mist |
+| Extreme heat | 35 to 45°C | Rising heat shimmer |
+| Extreme cold | -30 to -10°C | Sparkling ice crystals |
 
-| 天気 | Lucideアイコン | 気温範囲 | エフェクト |
-|------|---------------|----------|-----------|
-| 快晴 | sun | 25〜38°C | 太陽光線回転 |
-| 晴れ | cloud-sun | 20〜30°C | 太陽光線 + 雲 |
-| 曇り | cloud | 10〜25°C | 浮遊する雲 |
-| 雨 | cloud-rain | 10〜22°C | 雨粒アニメーション |
-| 雪 | snowflake | -10〜5°C | 雪降りエフェクト |
-| 雷雨 | cloud-lightning | 15〜28°C | 雨 + 雷フラッシュ |
-| 霧 | cloud-fog | 5〜18°C | 霧の浮遊エフェクト |
-| 猛暑 | thermometer-sun | 35〜45°C | 陽炎パーティクル |
-| 極寒 | thermometer-snowflake | -30〜-10°C | ダイヤモンドダスト |
+## Location and storage
 
-## インストール方法
+With permission, the app sends coordinates to OpenStreetMap Nominatim for a place name. The embedded map uses a center rounded to one decimal place and defaults to Tokyo. The shared image includes the displayed place name.
 
-### Android
-1. Chromeで[デモサイト](https://kwrkb.github.io/fake-weather/)を開く
-2. メニュー（︙）→「ホーム画面に追加」または「アプリをインストール」
+The app saves settings and the last 100 observations in local storage. It also keeps the total count, first observation date and all-time high. Clearing site data resets the record.
 
-### iOS
-1. Safariで[デモサイト](https://kwrkb.github.io/fake-weather/)を開く
-2. 共有ボタン → 「ホーム画面に追加」
+## Installation and offline use
 
-## 技術スタック
+Open the app in Chrome on Android or Safari on iOS and choose **Add to Home Screen** from the menu or share sheet.
 
-- HTML / CSS / JavaScript
-- Tailwind CSS（CDN）
-- Lucide Icons（SVGアイコン）
-- Noto Sans JP（Google Fonts）
-- Canvas API（天気エフェクト描画）
-- Web Animations API（CSSアニメーション）
-- Service Worker（オフライン対応）
-- OpenStreetMap Nominatim API（逆ジオコーディング）
+Forecasts work offline once the service worker has cached the app. The map and place lookup require a network connection. Automatic updates pause while the app is hidden. When you return, the app refreshes if an update is due.
 
-## ファイル構成
+## Run locally
 
-```
-fake-weather/
-├── index.html      # メインページ
-├── manifest.json   # PWAマニフェスト
-├── sw.js           # Service Worker
-├── icon-192.png    # アプリアイコン (192x192)
-├── icon-512.png    # アプリアイコン (512x512)
-└── README.md
+From the repository root, start a local HTTP server and open [localhost](http://127.0.0.1:8000/). There is no build step.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-## ライセンス
+Run the forecast tests with Node.js 24.
 
-MIT
+```sh
+node --test forecast.test.mjs
+```
 
----
+## License
 
-⚠️ **注意**: これはジョークアプリです。表示される天気情報は完全にランダムであり、実際の天気とは一切関係ありません。
+[MIT](LICENSE)
