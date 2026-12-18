@@ -58,8 +58,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // ページ本体はネットワークファースト（更新を確実に反映し、オフライン時はキャッシュ）
-  if (event.request.mode === 'navigate') {
+  // ページ本体と同一オリジンのJS/CSSはネットワークファースト。
+  // HTMLとスクリプトの版が食い違わないよう、オンライン時は常に最新を取り、オフライン時だけキャッシュを使う
+  const isNavigation = event.request.mode === 'navigate';
+  if (isNavigation || new URL(event.request.url).origin === self.location.origin) {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
@@ -74,13 +76,13 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() =>
           caches.match(event.request)
-            .then((cached) => cached || caches.match('./index.html'))
+            .then((cached) => cached || (isNavigation ? caches.match('./index.html') : Response.error()))
         )
     );
     return;
   }
 
-  // その他のリソースはキャッシュファースト
+  // 外部CDN（バージョン固定のLucide・Google Fonts）はキャッシュファースト
   event.respondWith(
     caches.match(event.request)
       .then((cachedResponse) => {

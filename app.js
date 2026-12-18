@@ -158,7 +158,14 @@ function updateMap() {
     if (offline) return;
     const [lat, lon] = center || [35.68, 139.76];
     const bounds = [lon - .3, lat - .2, lon + .3, lat + .2].map(n => n.toFixed(2));
-    $('base-map').src = 'https://www.openstreetmap.org/export/embed.html?bbox=' + bounds.join(',') + '&layer=mapnik';
+    const src = 'https://www.openstreetmap.org/export/embed.html?bbox=' + bounds.join(',') + '&layer=mapnik';
+    // Reassigning the same src reloads the iframe and makes the map flicker.
+    if ($('base-map').src !== src) $('base-map').src = src;
+}
+
+function requestLocation() {
+    if (center || !navigator.geolocation || !navigator.onLine) return;
+    navigator.geolocation.getCurrentPosition(locate, () => {}, { timeout: 10000 });
 }
 
 async function locate({ coords: { latitude, longitude } }) {
@@ -210,15 +217,16 @@ $('share').addEventListener('click', async () => {
 });
 
 document.addEventListener('visibilitychange', schedule);
-window.addEventListener('online', updateMap);
+window.addEventListener('online', () => {
+    updateMap();
+    requestLocation();
+});
 window.addEventListener('offline', updateMap);
 renderLabels();
 generate();
-if (navigator.geolocation && navigator.onLine) {
-    navigator.geolocation.getCurrentPosition(locate, updateMap, { timeout: 10000 });
-} else {
-    updateMap();
-}
+// Show the Tokyo default right away; the permission prompt can stay open indefinitely.
+updateMap();
+requestLocation();
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(error => console.error('Service worker:', error));
 }

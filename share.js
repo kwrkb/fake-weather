@@ -6,9 +6,19 @@ async function drawIcon(ctx) {
     icon.setAttribute('width', '320');
     icon.setAttribute('height', '320');
     const image = new Image();
-    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(icon));
-    await image.decode();
-    ctx.drawImage(image, 380, 200);
+    // onload/onerror instead of decode(): some WebKit versions reject decode() for SVG.
+    const loaded = await new Promise(resolve => {
+        image.onload = () => resolve(true);
+        image.onerror = () => resolve(false);
+        image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(icon));
+    });
+    // The icon is decoration; share the image without it rather than failing.
+    if (!loaded) return;
+    try {
+        ctx.drawImage(image, 380, 200);
+    } catch {
+        // Skip the icon.
+    }
 }
 
 // Sun rays and clouds live in CSS layers, outside the particle canvas.
