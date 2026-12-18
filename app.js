@@ -23,12 +23,18 @@ function save(key, value) {
 }
 
 const settings = read('settings') || {};
-let language = settings.language === 'en' ? 'en' : 'ja';
+// A saved choice wins; otherwise follow the browser's preferred language.
+const browserLanguage = navigator.languages?.[0] || navigator.language || '';
+let language = ['ja', 'en'].includes(settings.language)
+    ? settings.language
+    : browserLanguage.toLowerCase().startsWith('ja') ? 'ja' : 'en';
 let t = translations[language];
 let forecast;
 let history;
 let newRecord = false;
 let city;
+let cityLanguage;
+let position;
 let center;
 let paused = motion.matches;
 let timer;
@@ -168,20 +174,35 @@ function requestLocation() {
     navigator.geolocation.getCurrentPosition(locate, () => {}, { timeout: 10000 });
 }
 
-async function locate({ coords: { latitude, longitude } }) {
+function locate({ coords: { latitude, longitude } }) {
+    // Kept in memory only, so the place name can be fetched again in another language.
+    position = { latitude, longitude };
     // Only use a regional center for the embedded map.
     center = [latitude, longitude].map(n => Math.round(n * 10) / 10);
     updateMap();
+    lookupPlace();
+}
+
+async function lookupPlace() {
+    if (!position || !navigator.onLine) return;
+    const requested = language;
     try {
-        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=${language}&lat=${latitude}&lon=${longitude}`);
+        const { latitude, longitude } = position;
+        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=${requested}&lat=${latitude}&lon=${longitude}`);
         if (!response.ok) return;
         const { address = {} } = await response.json();
+        // The language changed while this request was in flight; a newer lookup will fill in.
+        if (requested !== language) return;
         const area = address.city || address.ward || address.town || address.village;
         const region = address.province || address.state;
-        city = [...new Set([region, area].filter(Boolean))].join(' ');
-        $('location-text').textContent = city || t.location;
+        const name = [...new Set([region, area].filter(Boolean))].join(' ');
+        // The service worker answers a failed request with an empty address; keep the current label and retry later.
+        if (!name) return;
+        city = name;
+        cityLanguage = requested;
+        $('location-text').textContent = city;
     } catch {
-        $('location-text').textContent = t.location;
+        // Keep the current label; the place name is not essential.
     }
 }
 
@@ -194,6 +215,7 @@ $('preferences').addEventListener('change', event => {
         t = translations[language];
         renderLabels();
         renderForecast();
+        lookupPlace();
     } else {
         settings[input.id] = input.selectedIndex;
         schedule();
@@ -220,6 +242,8 @@ document.addEventListener('visibilitychange', schedule);
 window.addEventListener('online', () => {
     updateMap();
     requestLocation();
+    // The language may have been switched while offline.
+    if (cityLanguage !== language) lookupPlace();
 });
 window.addEventListener('offline', updateMap);
 renderLabels();

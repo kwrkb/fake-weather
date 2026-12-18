@@ -6,7 +6,7 @@ Fake Weather is a joke weather app that takes 800 milliseconds to analyze a hand
 
 ## Features
 
-- Tap **Refresh** for a new forecast with animated weather effects and commentary in Japanese or English.
+- Tap **Refresh** for a new forecast with animated weather effects and commentary in Japanese or English. The language follows your browser at first and can be changed in Settings.
 - Explore the 24-hour temperature graph and seven-day forecast. The app calculates the feels-like temperature from simulated wind, humidity and air temperature.
 - Watch fictional rain clouds drift across OpenStreetMap. Use the radar controls to pause or resume the animation.
 - Get a notification in the app when the current temperature beats the previous record on your device.
