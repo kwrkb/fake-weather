@@ -195,9 +195,12 @@ async function lookupPlace() {
         if (requested !== language) return;
         const area = address.city || address.ward || address.town || address.village;
         const region = address.province || address.state;
-        city = [...new Set([region, area].filter(Boolean))].join(' ');
+        const name = [...new Set([region, area].filter(Boolean))].join(' ');
+        // The service worker answers a failed request with an empty address; keep the current label and retry later.
+        if (!name) return;
+        city = name;
         cityLanguage = requested;
-        $('location-text').textContent = city || t.location;
+        $('location-text').textContent = city;
     } catch {
         // Keep the current label; the place name is not essential.
     }
